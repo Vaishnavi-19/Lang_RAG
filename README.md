@@ -37,6 +37,38 @@ The script also compares:
 - Raw LLM answer (no RAG)
 - RAG answer (manual chain without LCEL)
 
+## Differentiation
+
+This project is differentiated by how it grounds responses in your own source text instead of relying only on model memory.
+
+| Aspect | Plain LLM (No RAG) | This Project (Lang_RAG) |
+| --- | --- | --- |
+| Knowledge source | Model pretraining only | Your file + vector retrieval |
+| Accuracy on local domain | Can be inconsistent | More reliable on ingested content |
+| Hallucination risk | Higher | Lower due to retrieved context |
+| Explainability | Hard to trace answer source | Retrieval path is clear (top-k chunks) |
+| Update cycle | Requires model retraining/fine-tuning | Re-ingest updated documents |
+
+What makes this implementation practical:
+- Simple ingestion and retrieval scripts for easy learning and debugging
+- Direct comparison in one run: raw answer vs grounded RAG answer
+- Minimal setup while still using production-style components (OpenAI embeddings + Pinecone)
+
+## Raw Invocation vs Without LCEL vs With LCEL
+
+This project demonstrates three ways to answer the same query in [retrieval.py](retrieval.py).
+
+| Approach | How it works | Strengths | Limitations | Best use case |
+| --- | --- | --- | --- | --- |
+| Raw invocation (no RAG) | Send question directly to chat model | Fastest path, least code | Not grounded in your local data, higher hallucination risk | Quick baseline check |
+| RAG without LCEL | Manual steps: retrieve docs -> build prompt -> invoke model | Easy to understand internals, good for learning/debugging | More boilerplate, less composable, no built-in stream/async composition | Learning RAG flow step-by-step |
+| RAG with LCEL | Declarative chain composition with `RunnablePassthrough`, pipes, and parser | Cleaner composition, easier reuse, better production pattern, stream/async friendly | Slightly steeper learning curve initially | Scalable and maintainable RAG pipelines |
+
+Quick takeaway:
+- Use raw invocation to establish a baseline.
+- Use non-LCEL RAG to understand each retrieval/generation step.
+- Use LCEL RAG when building robust applications.
+
 ## Tech Stack
 
 - Python
